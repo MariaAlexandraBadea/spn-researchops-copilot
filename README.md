@@ -14,6 +14,8 @@ https://github.com/MariaAlexandraBadea/cnn-gru-spn-gamma-temperature-forecast
 
 ---
 
+<img width="2320" height="1694" alt="image" src="https://github.com/user-attachments/assets/fd783c6f-de98-46be-a2ff-e27afb72c58a" />
+
 ## Project motivation
 
 This project was built as a personal Applied AI project connecting probabilistic ML research with modern Generative AI / RAG workflows.
@@ -48,9 +50,6 @@ The assistant can reason over:
 The indexed knowledge base is centered on a CNN-GRU-SPN-Gamma probabilistic forecasting model, including architecture, leakage controls, probabilistic inference and evaluation methodology.
 
 ---
-
-<img width="2320" height="1694" alt="image" src="https://github.com/user-attachments/assets/fd783c6f-de98-46be-a2ff-e27afb72c58a" />
-
 
 ## Demo example
 
@@ -101,32 +100,55 @@ The fallback mode is intentionally designed to remain useful during demos: it pr
 
 ## System overview
 
-The project follows a simple ResearchOps RAG flow:
+The system combines repository ingestion, hybrid retrieval and deterministic tool routing. Technical questions are answered from retrieved source passages, while metric queries and document-generation requests are sent to dedicated ResearchOps tools.
 
-```text
-SPN forecasting repository
-        |
-        v
-Document loader
-(.py, .ipynb, .md, .tex, .csv, .json, .pdf)
-        |
-        v
-Chunking + metadata extraction
-        |
-        v
-Hybrid index
-(FAISS embeddings + BM25 keyword retrieval)
-        |
-        v
-Retriever + ranking
-        |
-        v
-Agent router
-(RAG answer / model card / reviewer response / metrics summary)
-        |
-        v
-Gradio UI / optional FastAPI endpoint
+```mermaid
+flowchart LR
+    SOURCE["SPN forecasting repository<br/>Python · Notebooks · LaTeX · CSV · PDF"]
+    INGEST["Document ingestion<br/>Loading · Chunking · Metadata"]
+    INDEX["Hybrid search index<br/>FAISS embeddings + BM25"]
+
+    USER["Research request<br/>Gradio UI or FastAPI"]
+    ROUTER{"Rule-based<br/>agent router"}
+
+    RETRIEVE["Hybrid retrieval<br/>Vector + keyword ranking"]
+    METRICS["Experiment tools<br/>Best metric · Result summary"]
+    DRAFTS["ResearchOps tools<br/>Issue draft · Research plan"]
+
+    RESPONSE["Grounded response<br/>Answer · Sources · Confidence"]
+    DOCUMENTS["Research documents<br/>Model card · Reviewer response"]
+    FILES["Generated Markdown<br/>Issue or research-plan draft"]
+
+    SOURCE --> INGEST
+    INGEST --> INDEX
+
+    USER --> ROUTER
+
+    ROUTER -->|"Technical question"| RETRIEVE
+    INDEX --> RETRIEVE
+    RETRIEVE --> RESPONSE
+
+    ROUTER -->|"Model card or reviewer request"| DOCUMENTS
+    INDEX --> DOCUMENTS
+
+    ROUTER -->|"Metric or experiment request"| METRICS
+    ROUTER -->|"Planning or issue request"| DRAFTS
+    DRAFTS --> FILES
+
+    classDef source fill:#f7f9fc,stroke:#8297ad,color:#172a43,stroke-width:1.5px;
+    classDef retrieval fill:#e9f5f2,stroke:#0b716c,color:#173f3b,stroke-width:1.5px;
+    classDef agent fill:#f1eff8,stroke:#655399,color:#30264d,stroke-width:1.5px;
+    classDef output fill:#145851,stroke:#145851,color:#ffffff,stroke-width:1.5px;
+
+    class SOURCE,INGEST,USER source;
+    class INDEX,RETRIEVE retrieval;
+    class ROUTER,METRICS,DRAFTS agent;
+    class RESPONSE,DOCUMENTS,FILES output;
 ```
+
+The router selects a workflow from the wording of the request. General technical questions use hybrid retrieval, experiment questions can inspect CSV metrics directly, and planning requests can create reusable Markdown drafts.
+
+For retrieved answers, the system returns the supporting file references together with a confidence score. When an OpenAI API key is unavailable, the application automatically uses its structured extractive fallback.
 
 ---
 
