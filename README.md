@@ -49,6 +49,9 @@ The indexed knowledge base is centered on a CNN-GRU-SPN-Gamma probabilistic fore
 
 ---
 
+<img width="2320" height="1694" alt="image" src="https://github.com/user-attachments/assets/fd783c6f-de98-46be-a2ff-e27afb72c58a" />
+
+
 ## Demo example
 
 The screenshot below shows the assistant answering a technical question about leakage controls in the preprocessing pipeline.
